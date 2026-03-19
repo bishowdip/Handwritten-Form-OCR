@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Handwritten Form OCR
 
 AI system that extracts structured data from handwritten government/college forms and converts it to JSON/CSV.
@@ -118,7 +117,3 @@ Full list: https://www.jaided.ai/easyocr/
 | IAM Handwriting | Handwritten English words/lines | https://fki.tic.heia-fr.ch/databases/iam-handwriting-database |
 | FUNSD | Form Understanding in Noisy Scanned Documents | https://guillaumejaume.github.io/FUNSD/ |
 | SROIE | Scanned receipts with entity extraction | https://rrc.cvc.uab.es/?ch=13 |
-=======
-# Handwritten-Form-OCR
-AI system that extracts structured data from handwritten government/college forms and converts it to JSON/CSV.
->>>>>>> 61d18d2473fbbe82159981d7aa3e9b10fa15af69
