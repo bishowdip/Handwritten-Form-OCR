@@ -1,0 +1,56 @@
+# ── Core ML / Vision ──────────────────────────────────────────────
+torch>=2.0.0
+torchvision>=0.15.0
+transformers>=4.35.0          # TrOCR, LayoutLM
+datasets>=2.14.0              # HuggingFace datasets (IAM, FUNSD)
+timm>=0.9.0                   # backbone models
+
+# ── OCR Engines ───────────────────────────────────────────────────
+easyocr>=1.7.0
+pytesseract>=0.3.10           # Tesseract wrapper
+
+# ── Image Processing ──────────────────────────────────────────────
+opencv-python>=4.8.0
+Pillow>=10.0.0
+scikit-image>=0.21.0
+albumentations>=1.3.0         # image augmentation for training
+matplotlib>=3.7.0
+scipy>=1.11.0
+
+# ── Post-processing ───────────────────────────────────────────────
+symspellpy>=6.7.7             # fast spell correction
+python-dateutil>=2.8.2        # date parsing / normalization
+phonenumbers>=8.13.0          # phone number validation
+email-validator>=2.1.0
+fuzzywuzzy>=0.18.0
+python-Levenshtein>=0.21.0
+
+# ── API ───────────────────────────────────────────────────────────
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6       # file upload support
+pydantic>=2.4.0
+
+# ── Frontend ──────────────────────────────────────────────────────
+streamlit>=1.28.0
+
+# ── Data / Export ─────────────────────────────────────────────────
+pandas>=2.1.0
+numpy>=1.24.0
+
+# ── Training utilities ────────────────────────────────────────────
+accelerate>=0.24.0            # HuggingFace training acceleration
+evaluate>=0.4.0               # metric computation
+jiwer>=3.0.3                  # WER / CER for OCR evaluation
+tqdm>=4.66.0
+wandb>=0.16.0                 # experiment tracking (optional)
+
+# ── Testing ───────────────────────────────────────────────────────
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+httpx>=0.25.0                 # async test client for FastAPI
+
+# ── Misc ──────────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+loguru>=0.7.2                 # structured logging
+pyyaml>=6.0.1

@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  # ── FastAPI OCR backend ──────────────────────────────────────
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: form-ocr-api:latest
+    container_name: form_ocr_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - exports_data:/app/exports   # persist export files across restarts
+      - model_cache:/root/.cache    # cache HuggingFace model downloads
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ── Streamlit frontend ───────────────────────────────────────
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: form-ocr-frontend:latest
+    container_name: form_ocr_frontend
+    ports:
+      - "8501:8501"
+    volumes:
+      - model_cache:/root/.cache
+    environment:
+      - PYTHONUNBUFFERED=1
+      - API_URL=http://api:8000   # internal Docker network
+    command: ["streamlit", "run", "streamlit_app.py",
+              "--server.port", "8501",
+              "--server.address", "0.0.0.0",
+              "--server.headless", "true"]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  exports_data:
+    driver: local
+  model_cache:
+    driver: local
+
+# Usage:
+#   Build and start both services:
+#     docker-compose -f docker/docker-compose.yml up --build
+#
+#   API docs:       http://localhost:8000/docs
+#   Streamlit UI:   http://localhost:8501
+#
+#   Stop:
+#     docker-compose -f docker/docker-compose.yml down

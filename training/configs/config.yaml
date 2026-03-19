@@ -1,0 +1,67 @@
+project:
+  name: "handwritten-form-ocr"
+  version: "1.0.0"
+
+# ── Dataset ──────────────────────────────────────────────────────
+data:
+  iam_path: "data/raw/iam"
+  funsd_path: "data/raw/funsd"
+  processed_path: "data/processed"
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  image_size: [384, 384]
+  max_seq_length: 128
+
+# ── Model ────────────────────────────────────────────────────────
+model:
+  # baseline: "microsoft/trocr-base-handwritten"
+  # fine-tune: set to your checkpoint after training
+  trocr_checkpoint: "microsoft/trocr-base-handwritten"
+  layoutlm_checkpoint: "microsoft/layoutlmv3-base"
+  ocr_backend: "easyocr"          # easyocr | trocr | tesseract
+  min_confidence: 0.30
+  # EasyOCR codes: "en" = English, "ne" = Nepali (Devanagari)
+  # Tesseract codes: "eng" = English, "nep" = Nepali
+  languages: ["en", "ne"]
+
+# ── Training ─────────────────────────────────────────────────────
+training:
+  epochs: 20
+  batch_size: 8
+  learning_rate: 5.0e-5
+  weight_decay: 0.01
+  warmup_steps: 500
+  save_steps: 1000
+  eval_steps: 500
+  output_dir: "training/checkpoints"
+  fp16: true                       # mixed precision — requires GPU
+  gradient_accumulation_steps: 4
+
+# ── Augmentation ─────────────────────────────────────────────────
+augmentation:
+  enabled: true
+  rotate_limit: 5
+  brightness_limit: 0.2
+  blur_limit: 3
+  noise_std: 10
+
+# ── Post-processing ──────────────────────────────────────────────
+postprocess:
+  spell_check: true
+  date_normalization: true
+  phone_normalization: true
+  confidence_threshold: 0.4
+
+# ── API ──────────────────────────────────────────────────────────
+api:
+  host: "0.0.0.0"
+  port: 8000
+  max_image_size_mb: 10
+  allowed_extensions: [".jpg", ".jpeg", ".png", ".bmp", ".tiff"]
+
+# ── Logging ──────────────────────────────────────────────────────
+logging:
+  level: "INFO"
+  log_file: "logs/ocr.log"
+  wandb_project: "form-ocr"        # set to null to disable wandb
