@@ -12,11 +12,12 @@ from .preprocessor import FormPreprocessor
 from .ocr_engine import OCREngine, TextBlock
 from .layout_parser import LayoutParser
 from .exporter import FormExporter
+from .postprocessor import FormPostProcessor
 
 
 class FormOCR:
     """
-    End-to-end handwritten form OCR pipeline.
+    End-to-end handwritten form OCR pipeline (English + Nepali).
 
     Usage:
         ocr = FormOCR()
@@ -27,12 +28,18 @@ class FormOCR:
     def __init__(self,
                  languages: List[str] = None,
                  gpu: bool = False,
-                 min_confidence: float = 0.3):
-        self.preprocessor = FormPreprocessor()
-        self.engine = OCREngine(languages=languages, gpu=gpu,
-                                min_confidence=min_confidence)
-        self.layout = LayoutParser()
-        self.exporter = FormExporter()
+                 min_confidence: float = 0.3,
+                 spell_check: bool = True):
+        # Default: English + Nepali
+        self.preprocessor  = FormPreprocessor()
+        self.engine        = OCREngine(
+            languages=languages or ["en", "ne"],
+            gpu=gpu,
+            min_confidence=min_confidence,
+        )
+        self.layout        = LayoutParser()
+        self.exporter      = FormExporter()
+        self.postprocessor = FormPostProcessor(spell_check=spell_check)
 
     def process(self,
                 image_path: str,
@@ -59,23 +66,31 @@ class FormOCR:
         print(f"[FormOCR] Detected {len(blocks)} text blocks.")
 
         # 3. Layout parsing
-        fields = self.layout.parse(img, blocks)
-        print(f"[FormOCR] Extracted {len(fields)} fields.")
+        raw_fields = self.layout.parse(img, blocks)
+        print(f"[FormOCR] Extracted {len(raw_fields)} fields.")
 
         if debug:
-            self.layout.visualize(img, blocks, fields,
+            self.layout.visualize(img, blocks, raw_fields,
                                   out_path=os.path.join(output_dir, "debug_layout.png"))
 
-        # 4. Build metadata
+        # 4. Post-process (clean, normalise, validate)
+        fields     = self.postprocessor.process(raw_fields)
+        validation = self.postprocessor.validate(fields)
+        invalid    = [k for k, v in validation.items() if not v]
+        if invalid:
+            print(f"[FormOCR] ⚠ Low-confidence fields: {invalid}")
+
+        # 6. Build metadata
         avg_conf = (sum(b.confidence for b in blocks) / len(blocks)
                     if blocks else 0.0)
         metadata = {
             "source": image_path,
             "num_blocks": len(blocks),
             "avg_confidence": round(avg_conf, 3),
+            "languages": self.engine.languages,
         }
 
-        # 5. Export
+        # 7. Export
         stem = Path(image_path).stem
         os.makedirs(output_dir, exist_ok=True)
 

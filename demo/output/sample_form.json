@@ -1,0 +1,29 @@
+{
+  "extracted_at": "2026-03-19T23:30:41.550431",
+  "fields": {
+    "Name": "Ramesh Kumar Sharma",
+    "Date of Birth": "1998-08-15",
+    "Gender": "Male",
+    "Father's Name": "Suresh Kumar",
+    "Mother's Name": "Sunita Sharma",
+    "Address": "45, Gandhi Nagar, Jaipur",
+    "City": "Jaipur",
+    "State": "Rajasthan",
+    "PIN Code": "302001",
+    "Phone": "+91-9876543210",
+    "Email": "rameshkumar@email.com",
+    "Course Applied": "B.Sc Computer Science",
+    "Roll Number": "2024CS0451",
+    "Percentage (12th)": "87.40 %",
+    "Category": "eneral",
+    "Date": "Signature . Ramesh"
+  },
+  "metadata": {
+    "source": "/Users/bishowdip/Documents/ML projects/OCR/demo/sample_form.png",
+    "num_blocks": 42,
+    "avg_confidence": 0.859,
+    "languages": [
+      "en"
+    ]
+  }
+}
